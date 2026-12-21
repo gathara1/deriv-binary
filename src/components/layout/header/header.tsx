@@ -83,6 +83,22 @@ const AppHeader = observer(() => {
         return () => clearTimeout(timer);
     }, [isAuthorizing, activeLoginid, setIsAuthorizing, authTimeout, isOAuthPending]);
 
+    const handleSignup = useCallback(async () => {
+        try {
+            setIsAuthorizing(true);
+            const oauthUrl = await generateOAuthURL('registration');
+            if (oauthUrl) {
+                window.location.replace(oauthUrl);
+            } else {
+                console.error('Failed to generate OAuth URL for signup');
+                setIsAuthorizing(false);
+            }
+        } catch (error) {
+            console.error('Signup redirection failed:', error);
+            setIsAuthorizing(false);
+        }
+    }, [setIsAuthorizing]);
+
     const handleLogin = useCallback(async () => {
         try {
             // Set authorizing state immediately when login is clicked
@@ -158,6 +174,9 @@ const AppHeader = observer(() => {
                         <Button tertiary onClick={handleLogin}>
                             <Localize i18n_default_text='Log in' />
                         </Button>
+                        <Button primary_light onClick={handleSignup}>
+                            <Localize i18n_default_text='Sign up' />
+                        </Button>
                     </div>
                 );
             }
@@ -171,7 +190,16 @@ const AppHeader = observer(() => {
                             fill='none'
                             xmlns='http://www.w3.org/2000/svg'
                         >
-                            <circle cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeDasharray='31.416' strokeDashoffset='10' />
+                            <circle
+                                cx='12'
+                                cy='12'
+                                r='10'
+                                stroke='currentColor'
+                                strokeWidth='2.5'
+                                strokeLinecap='round'
+                                strokeDasharray='31.416'
+                                strokeDashoffset='10'
+                            />
                         </svg>
                     </div>
                 );
@@ -190,6 +218,7 @@ const AppHeader = observer(() => {
             isOAuthPending,
             authData,
             handleLogin,
+            handleSignup,
             handleTransfer,
         ]
     );
@@ -209,9 +238,7 @@ const AppHeader = observer(() => {
                     <AppLogo />
                     {isDesktop ? <MenuItems /> : renderAccountSection('left')}
                 </Wrapper>
-                <Wrapper variant='right'>
-                    {renderAccountSection('right')}
-                </Wrapper>
+                <Wrapper variant='right'>{renderAccountSection('right')}</Wrapper>
             </Header>
         </>
     );
