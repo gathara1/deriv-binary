@@ -1,5 +1,8 @@
+import { TextDecoder, TextEncoder } from 'util';
 import '@testing-library/jest-dom/jest-globals';
 import '@testing-library/jest-dom';
+
+Object.assign(global, { TextDecoder, TextEncoder });
 
 let originalLocalStorage: Storage;
 const localStorageMock: Storage = {
@@ -31,16 +34,18 @@ export const restoreLocalStorageAfterEachTest = () => {
     Object.defineProperty(global, 'localStorage', { value: originalLocalStorage });
 };
 
-Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: jest.fn().mockImplementation(query => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: jest.fn(),
-        removeListener: jest.fn(),
-    })),
-});
+if (typeof window !== 'undefined') {
+    Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: jest.fn().mockImplementation(query => ({
+            matches: false,
+            media: query,
+            onchange: null,
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+        })),
+    });
+}
 
 // Mock fetch for tests
 global.fetch = jest.fn(() =>
